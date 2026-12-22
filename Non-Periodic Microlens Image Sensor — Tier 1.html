@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Non-Periodic Microlens Image Sensor — Tier 1 Baseline Product — Engineering and Production Specification (Version 1.2)</title>
+<link href="../fonts/orbitron.css" rel="stylesheet">
+<script>
+window.MathJax = {
+  tex: { tags: 'ams', inlineMath: [['$','$'], ['\\(','\\)']], processEnvironments: true },
+  svg: { fontCache: 'global' },
+  loader: { paths: { fonts: '../vendor/mathjax/fonts' } },
+  output: {
+    displayOverflow: 'linebreak',
+    linebreaks: { inline: true, width: '100%', lineleading: 0.2 }
+  }
+};
+window.addEventListener('beforeprint', function () {
+  if (window.MathJax && window.MathJax.typesetPromise) { window.MathJax.typesetPromise(); }
+});
+var mjResizeTimer;
+window.addEventListener('resize', function () {
+  clearTimeout(mjResizeTimer);
+  mjResizeTimer = setTimeout(function () {
+    if (window.MathJax && MathJax.startup && MathJax.startup.document && MathJax.startup.document.rerenderPromise) {
+      MathJax.startup.document.rerenderPromise();
+    }
+  }, 250);
+});
+</script>
+<script id="MathJax-script" async src="../vendor/mathjax/tex-svg.js"></script>
+<style>
+  :root {
+    --fg: #1a1a1a;
+    --muted: #555;
+    --rule: #ccc;
+    --accent: #007BFF;
+    --accent-bg: #eaf4ff;
+    --table-head: #f2f2f2;
+    --warn: #b00020;
+    --ok: #0a7a2f;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    color: var(--fg);
+    background: #fff;
+  }
+  body {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 11.5pt;
+    line-height: 1.55;
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  a { color: #007BFF; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  h1, h2, h3, h4 {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #111;
+    line-height: 1.25;
+    margin-top: 1.6em;
+    margin-bottom: 0.6em;
+  }
+  h1 { font-size: 1.7em; }
+  h2 { font-size: 1.32em; border-bottom: 1px solid #aaa; padding-bottom: 0.2em; }
+  h3 { font-size: 1.13em; }
+  h4 { font-size: 1.02em; font-style: italic; }
+  main section > h2:first-child, h1.section-divider {
+    background: #111;
+    color: #fff;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    border: none;
+    border-radius: 6px;
+    padding: 0.7em 1em;
+    margin: 3.2em 0 0.9em;
+    font-size: 1.35em;
+    letter-spacing: 0.03em;
+    line-height: 1.3;
+    break-after: avoid;
+    page-break-after: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  main section:first-of-type > h2:first-child { margin-top: 1.6em; }
+  p { margin: 0.6em 0; text-align: justify; }
+  ul, ol { margin: 0.6em 0 0.6em 1.5em; }
+  li { margin: 0.25em 0; }
+  code {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 0.92em;
+    background: #f4f4f4;
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+  pre {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 0.86em;
+    line-height: 1.4;
+    background: #f7f7f7;
+    border: 1px solid #e3e3e3;
+    border-radius: 3px;
+    padding: 8px 10px;
+    margin: 0.8em 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-x: auto;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.8em 0 1.2em 0;
+    font-size: 0.95em;
+  }
+  th, td {
+    border: 1px solid #ccc;
+    padding: 6px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--table-head);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 600;
+  }
+  blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-bg);
+    margin: 1em 0;
+    padding: 0.6em 1em;
+    color: #222;
+  }
+  mjx-container[display="true"] { margin: 0.55em 0; min-width: 0 !important; max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+  mjx-container[display="true"] > svg { min-width: 0 !important; max-width: 100% !important; height: auto !important; }
+  .table-wrap { width: 100%; overflow-x: auto; }
+  .note {
+    margin: 1em 0;
+    padding: 10px 14px;
+    border-left: 4px solid #a46b13;
+    background: #fff9ed;
+  }
+  .note, .warn { break-inside: avoid; page-break-inside: avoid; }
+  .warn {
+    background: #fdecea;
+    border: 1px solid #f5b7b1;
+    padding: 0.6em 1em;
+    margin: 1em 0;
+    color: var(--warn);
+    font-size: 0.95em;
+  }
+  .ok {
+    color: var(--ok);
+    font-weight: 600;
+  }
+  .fail {
+    color: var(--warn);
+    font-weight: 600;
+  }
+
+  /* ---------- Cover page (site-paper cover style) ---------- */
+  .cover {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 250mm;
+    margin: 0 !important;
+    padding: 0 0 1.2em !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    break-after: page;
+    page-break-after: always;
+  }
+  .cover h1.doctitle {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 1.7em;
+  }
+  .cover p.subtitle {
+    margin: 0.1em 0 20px;
+    text-align: center;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 1.32em;
+    font-weight: 600;
+    color: #111;
+  }
+  .cover-meta {
+    text-align: center;
+    background: #f9f9f9;
+    border: 1px solid #ddd;
+    padding: 18px;
+    max-width: 680px;
+    margin: 18px auto;
+    font-size: 0.94em;
+    line-height: 1.7;
+  }
+  .cover-meta p,
+  .cover-meta hr,
+  .cover-meta h3 {
+    text-align: center;
+  }
+  .holographic-mark {
+    box-sizing: border-box;
+    width: min(360px, calc(100% - 40px));
+    padding: 22px 20px;
+    border: 2px solid #8b5cff;
+    background: linear-gradient(110deg, #10172b, #192443 55%, #22142e);
+    color: #f5f1ff;
+    box-shadow: 0 0 8px #8b5cff, 0 0 20px rgba(0, 238, 255, 0.25);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    margin: 24px auto;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .wordmark {
+    margin: 0 0 6px;
+    color: #8dfaff;
+    font-family: "Orbitron", Arial, sans-serif;
+    font-size: clamp(1.6rem, 5vw, 2.2rem);
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    padding-left: 0.15em;
+    text-shadow: 0 0 8px #00eaff;
+  }
+  .tagline {
+    margin: 0;
+    color: #f7d9ff;
+    font-family: "Orbitron", Arial, sans-serif;
+    font-size: clamp(0.5rem, 1.5vw, 0.62rem);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding-left: 0.08em;
+    line-height: 1.5;
+    text-transform: uppercase;
+    text-align: center;
+  }
+  .logo-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    color: inherit;
+    text-decoration: none;
+  }
+  .cover-meta .site-link { margin: 0.55em 0 0.25em !important; font-size: 1.45em; font-weight: 700; letter-spacing: 0.03em; line-height: 1.3; }
+  .cover-meta .site-link a { color: #007BFF; border-bottom: 2px solid currentColor; padding-bottom: 1px; }
+  .cover-meta .links { font-size: 0.86em; color: #555; line-height: 1.8; margin-top: 0.2em; }
+  .cover-meta .links a { margin: 0 4px; white-space: nowrap; }
+  .page-break { break-before: page; page-break-before: always; height: 0; margin: 0; padding: 0; }
+
+  /* ---------- Print ---------- */
+  @media print {
+    @page { size: A4; margin: 15mm; }
+    body {
+      font-size: 10.5pt;
+      padding: 0;
+      max-width: none;
+    }
+    h1, h2, h3 {
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    table, figure, blockquote {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .page-break { break-before: page; page-break-before: always; height: 0; margin: 0; padding: 0; }
+    .table-wrap { overflow: visible; }
+    .cover { break-inside: avoid; page-break-inside: avoid; margin: 0 !important; padding: 0 0 1.2em !important; min-height: 0; }
+    .cover-meta { margin: 10px auto !important; padding: 18px !important; text-align: center; break-inside: avoid; page-break-inside: avoid; }
+    .cover-meta p, .cover-meta hr, .cover-meta h3 { text-align: center; }
+    .cover-meta .site-link { font-size: 1.45em; }
+    main section + section > h2:first-child { break-before: page; page-break-before: always; }
+    main section > h2:first-child { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+  /* ---------- Page transition: fade in on load ---------- */
+  @keyframes page-fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes page-fade-out { from { opacity: 1; } to { opacity: 0; } }
+  body { animation: page-fade-in 0.5s ease-out both; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+
+  <div class="holographic-mark">
+    <a class="logo-link" href="https://6duft.com" aria-label="6DUFT.com">
+      <p class="wordmark">6DUFT</p>
+      <p class="tagline">This is a 6DUFT inspired technology</p>
+    </a>
+  </div>
+
+  <h1 class="doctitle">Non-Periodic Microlens Image Sensor</h1>
+  <p class="subtitle">Tier 1 Baseline Product — Engineering and Production Specification (Version 1.2)</p>
+
+  <div class="cover-meta">
+    <h3>Martin Hristov</h3>
+    <p><a href="mailto:Hristov@6DUFT.com">Hristov@6DUFT.com</a> · <a href="mailto:M.V.Hristov@proton.me">M.V.Hristov@proton.me</a></p>
+    <p><code>2026-12-22</code></p>
+    <hr>
+    <p><strong>Document Type:</strong> Engineering Specification (Public Release)</p>
+    <p><strong>Document License:</strong> CC BY 4.0</p>
+    <p><strong>Technology Patent Status:</strong>
+      <span style="color: green; font-weight: bold;">NO PATENT SOUGHT</span>
+    </p>
+    <p><strong>Supersedes:</strong> Version 1.1 (2026-09-03)</p>
+    <p><strong>Advanced optimization:</strong> See Part 12</p>
+    <hr>
+    <p class="site-link"><a href="https://6duft.com">6DUFT.com</a></p>
+    <p class="links"><strong>Additional links:</strong><br>
+      <a href="https://mega.nz/folder/v35nVLAB#NbS00c8CL8ONTEHyMPe-Fg">Mega</a> ·
+      <a href="https://drive.proton.me/urls/CMHBZEQKVG#ScNAG2APdoH2">Proton Drive</a> ·
+      <a href="https://zenodo.org/search?q=metadata.creators.person_or_org.name%3A%22Hristov%2C+Martin+V.%22">Zenodo</a> ·
+      <a href="https://github.com/MartinVHristov">GitHub</a> ·
+      <a href="https://osf.io/user/9ps8x">OSF</a> ·
+      <a href="https://independent.academia.edu/MartinHristov37">Academia.edu</a> ·
+      <a href="https://x.com/MHristov37">X</a>
+    </p>
+  </div>
+
+</div>
+<div class="page-break"></div>
+
+<main>
+
+<section id="part-1">
+<h2>Part 1 — Scope and Product Description</h2>
+<h2>1.1 What This Document Is</h2>
+<p>
+This document is the <strong>Tier 1 baseline engineering and production specification</strong> of the <strong>Non-Periodic Microlens Image Sensor</strong>: a CMOS image sensor whose microlens array and shallow trench isolation (STI) carry non-periodic perturbations, while its pixel circuit, photodiode wells, metal routing, light shield and colour filter array are standard. It is complete and self-contained: everything needed to design, fabricate, test, qualify and use the sensor is specified in this document.
+</p>
+<p>
+<strong>Status of the design.</strong> The mechanism is a theoretical prediction of classical optics and classical electromagnetism; it has not been experimentally verified in a CMOS image sensor. This specification describes a test vehicle to validate the mechanism (§ 2.3).
+</p>
+<h2>1.2 The Product</h2>
+<p>
+The sensor is a front-side-illuminated CMOS image sensor with a <strong>5.0 µm pixel pitch</strong> and a <strong>4T pinned photodiode</strong> pixel (photodiode 3.5 µm × 3.5 µm). The colour filter array is a standard Bayer (RGGB) array, the metal routing and light shield are standard, and the process is the standard CMOS image sensor process: a 12-mask set in which <strong>only two masks are changed</strong> — the microlens mask and the STI mask.
+</p>
+<p>
+The non-periodic perturbation is applied to two structures. The <strong>microlens array</strong>: the microlens centres are displaced non-periodically by 0.45 µm (9.0% of the pixel pitch) in a direction given by a non-periodic vector field, and the microlens radii vary ±4% about a nominal radius of 2.4 µm. The <strong>shallow trench isolation</strong>: the STI width varies ±33% about a nominal 0.2965 µm (0.1987–0.3943 µm). Every other structure is standard.
+</p>
+<p>
+The sensor is patent-free (CC BY 4.0 licence, cover page). It is a classical-optics engineering design; no non-standard theory is used.
+</p>
+<h2>1.3 Summary of Specifications</h2>
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Parameter</th><th>Value</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Sensor type</td><td>CMOS image sensor, 4T pinned photodiode, front-side illumination</td></tr>
+    <tr><td>Pixel pitch</td><td>5.0 µm</td></tr>
+    <tr><td>Photodiode</td><td>Standard rectangular pinned photodiode, 3.5 µm × 3.5 µm</td></tr>
+    <tr><td>Colour filter array</td><td>Standard Bayer (RGGB); dye-doped photoresist, 0.5 µm thick</td></tr>
+    <tr><td>Metal routing</td><td>Standard: Metal 1–Metal 3 copper (0.1 µm), tungsten vias</td></tr>
+    <tr><td>Light shield</td><td>Standard Metal 3; centred 3.0 µm × 3.0 µm square aperture</td></tr>
+    <tr><td>Microlens</td><td>Diameter 4.8 µm (nominal radius 2.4 µm); refractive index 2.0 ± 0.05; radius of curvature 5.0 µm (nominal); sag 0.61 µm (nominal); focal length 5.0 µm (nominal)</td></tr>
+    <tr><td>Microlens position perturbation</td><td>0.45 µm (9.0% of pitch), direction field p(x,y) = ∇S/|∇S|; feature size Λ = 20 µm; 8 wavevectors; seed 42</td></tr>
+    <tr><td>Microlens radius variation</td><td>±4% (2.30–2.50 µm), following the normalised microlens field</td></tr>
+    <tr><td>STI nominal width</td><td>0.2965 µm (depth 0.3 µm; sidewall angle 85°; liner 10 nm thermal oxide; CVD SiO<sub>2</sub> fill)</td></tr>
+    <tr><td>STI width variation</td><td>±33%: 0.1987–0.3943 µm; feature size Λ = 10 µm; 8 wavevectors; seed 43</td></tr>
+    <tr><td>Pattern grid resolution</td><td>0.5 µm</td></tr>
+    <tr><td>Pattern verification</td><td>peak-to-background ratio (PBR) &lt; 3 (generated fields and fabricated SEM check)</td></tr>
+    <tr><td>Masks changed</td><td>2 of 12 (microlens mask; STI mask)</td></tr>
+    <tr><td>Cross-talk reduction</td><td>projection 2–5× (broadband); acceptance ≥ 2×</td></tr>
+    <tr><td>Quantum-efficiency improvement</td><td>projection 2–5% (average); acceptance ≥ +2%</td></tr>
+    <tr><td>MTF improvement at the Nyquist frequency (100 lp/mm)</td><td>projection 5–10%; acceptance ≥ +5%</td></tr>
+    <tr><td>Noise and full-well targets</td><td>read noise &lt; 3 e<sup>−</sup>; dark current &lt; 15 e<sup>−</sup>/s at 25 °C; full-well &gt; 20,000 e<sup>−</sup>; FPN &lt; 0.5%; PRNU &lt; 2%</td></tr>
+    <tr><td>Cost</td><td>zero additional per-sensor production cost; prototype programme US$20,000–$55,000</td></tr>
+    <tr><td>Design status</td><td>test vehicle; theoretical prediction, not experimentally verified</td></tr>
+  </tbody>
+</table>
+</div>
+<h2>1.4 Applications and Market Position</h2>
+<ul>
+  <li><strong>High-end imaging.</strong> Where the coherent diffraction and the pixel-to-pixel cross-talk of a standard periodic pixel and microlens array limit resolution and colour fidelity: high-end photography, cinema, scientific imaging, machine vision, and space imaging.</li>
+  <li><strong>Drop-in mask-level upgrade.</strong> The design runs on a standard 5.0 µm-pitch CMOS image sensor process: no new materials, no new equipment, no transistor-level circuit change.</li>
+  <li><strong>Cost.</strong> No additional per-sensor production cost (the patterns are applied at mask level); only the one-time mask-set change (Part 8).</li>
+  <li><strong>Licence.</strong> Patent-free, CC BY 4.0.</li>
+</ul>
+
+</section>
+<section id="part-2">
+<h2>Part 2 — Physical Basis</h2>
+
+<h2>2.1 Periodic Arrays and Coherent Coupling</h2>
+
+<p>
+A conventional image sensor is a periodic array: pixels on a 5.0 µm grid, microlenses on the same grid, and STI trenches at every pixel boundary. A periodic structure imposes translational symmetry on the electromagnetic field. By Bloch's theorem the field then decomposes into discrete modes with well-defined wavevectors, and the periodic array acts as a diffraction grating: the array diffracts the incident light and supports discrete resonant modes whose fields extend over many pixels. The coupling between neighbouring pixels adds <strong>coherently</strong>, producing cross-talk peaks, coherent cross-talk paths through the periodic STI boundaries, and a loss of modulation transfer at the Nyquist frequency.
+</p>
+
+<p>
+<strong>Quality factor and consequences.</strong> A resonant mode of the periodic array has the quality factor Q = ω<sub>0</sub>/Δω, where ω<sub>0</sub> is the resonant angular frequency and Δω the linewidth. In a periodic pixel array the translational symmetry provides coherent feedback, so the modes are sharp (high Q). The consequences are: a wavelength-dependent quantum efficiency (peaks and dips as a function of wavelength); pixel-to-pixel cross-talk through the resonant modes (loss of MTF); and, in colour sensors, colour mixing between neighbouring pixels with different colour filters. High-end sensors use pixel pitches from about 0.8 µm to about 6 µm; the periodic arrangement of photodiodes, microlenses and interconnects forms the diffraction grating responsible for these resonances.
+</p>
+
+<p>
+<strong>Limitations of standard approaches.</strong> Microlenses focus light onto the photodiode and improve the fill factor, but they do not change the periodicity of the array: the diffraction resonances remain, and the microlens array is itself a periodic grating. Microlenses also degrade with the angle of incidence (chief-ray-angle limit) and with fabrication alignment. Pixel-level randomization (microlens positions or photodiode shapes) is partial, often empirical rather than derived from a wavevector spectrum, and fabrication-limited. The present design instead applies a designed non-periodic pattern whose spectrum is specified and verified (§ 3.7, § 3.8).
+</p>
+
+<h2>2.2 The Non-Periodic Perturbation Principle</h2>
+
+<p>
+The perturbation is a superposition of incommensurate plane waves,
+</p>
+
+<p style="text-align: center;">
+S(x, y) = Σ<sub>i = 0..N−1</sub> cos(k<sub>i</sub> · r + φ<sub>i</sub>),
+&nbsp;&nbsp;&nbsp; k<sub>i</sub> = (2π/Λ)(cos θ<sub>i</sub>, sin θ<sub>i</sub>),
+&nbsp;&nbsp;&nbsp; θ<sub>i</sub> = 2π i/N + ψ<sub>i</sub>.
+</p>
+
+<p>
+The angle offsets ψ<sub>i</sub> are chosen so that there is <strong>no</strong> vector R ≠ 0 for which k<sub>i</sub> · R is a multiple of 2π for all i. The resulting field P(r) is then non-periodic: P(r + R) ≠ P(r) for every R ≠ 0. The pattern keeps long-range orientational order (the wavevector directions are fixed) but has no translational symmetry — the Penrose-tiling principle applied to the pixel array. Breaking the translational symmetry destroys the discrete coherent modes and smears them into a broad, low-Q continuum, so that the coupling between neighbouring pixels becomes incoherent.
+</p>
+<p>
+The principle is applied to two structures: the <strong>microlens array</strong>, through a non-periodic displacement of the lens centres (along the unit vector field p = ∇S/|∇S|) and a radius variation; and the <strong>STI</strong>, through a non-periodic variation of the trench width.
+</p>
+
+<h2>2.3 Status of the Design</h2>
+
+<p>
+The mode-smearing mechanism is a <strong>theoretical prediction</strong> based on classical diffraction and electromagnetic theory. It has not been experimentally verified in CMOS image sensors. This specification describes a <strong>test vehicle</strong> to validate the mechanism: the acceptance criteria of § 5.2 are the minimum demonstration that the mechanism works, and the test regions of § 4.4 provide the controls. All claims in this document rest on classical optics and classical electromagnetism.
+</p>
+
+</section>
+<section id="part-3">
+<h2>Part 3 — Device Design and Specifications</h2>
+<h2>3.1 Pixel Architecture, Readout and System Interface</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Pixel pitch Λ<sub>p</sub></td><td>5.0 µm</td></tr>
+    <tr><td>Pixel type</td><td>4T pinned photodiode</td></tr>
+    <tr><td>Photodiode type</td><td>Standard rectangular pinned photodiode</td></tr>
+    <tr><td>Photodiode dimensions</td><td>3.5 µm × 3.5 µm</td></tr>
+    <tr><td>Transfer gate</td><td>Polysilicon, 0.1 µm gate length</td></tr>
+    <tr><td>Floating diffusion</td><td>n<sup>+</sup>, 10<sup>19</sup> cm<sup>−3</sup></td></tr>
+    <tr><td>Source follower</td><td>NMOS, 0.1 µm gate length</td></tr>
+    <tr><td>Row select</td><td>NMOS, 0.1 µm gate length</td></tr>
+    <tr><td>Reset transistor</td><td>NMOS, 0.1 µm gate length</td></tr>
+    <tr><td>Readout</td><td>Standard column-parallel readout with correlated double sampling</td></tr>
+    <tr><td>Electrical interface</td><td>Standard sensor interface (MIPI CSI-2), as in the standard sensor</td></tr>
+    <tr><td>Supply voltage</td><td>Nominal ±10% (standard readout)</td></tr>
+  </tbody>
+</table>
+</div>
+<p>
+The pixel circuit, the photodiode wells, the transfer gate, the floating diffusion and the readout are standard and are not modified by this design. The sensor is a drop-in replacement for a standard sensor: standard electrical interface and raw Bayer output in the standard format; no host-processor or firmware change is required. Standard image-processing pipelines (demosaicing, colour correction and the rest) apply; the colour correction matrix is recalibrated during characterisation.
+</p>
+<p>
+<strong>Readout circuit.</strong> The readout is the standard 4T pixel: the transfer gate transfers charge from the photodiode to the floating diffusion; the reset transistor resets the floating diffusion; the source follower buffers the floating-diffusion voltage; the row-select transistor connects the pixel to the column line; the column-parallel readout with correlated double sampling (CDS) samples the reset and signal levels. The non-periodic patterns do not change the readout circuit or the pixel topology.
+</p>
+<h2>3.2 Microlens Array Design</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Diameter</td><td>4.8 µm (gap 0.2 µm to the neighbouring lens)</td></tr>
+    <tr><td>Nominal radius R<sub>0</sub></td><td>2.4 µm (0.48 × Λ<sub>p</sub>)</td></tr>
+    <tr><td>Refractive index</td><td>2.0 ± 0.05</td></tr>
+    <tr><td>Radius of curvature R<sub>c</sub></td><td>5.0 µm (nominal)</td></tr>
+    <tr><td>Sag</td><td>0.61 µm (nominal)</td></tr>
+    <tr><td>Focal length</td><td>5.0 µm (nominal)</td></tr>
+    <tr><td>Position perturbation δ</td><td>0.45 µm (9.0% of Λ<sub>p</sub>)</td></tr>
+    <tr><td>Radius variation</td><td>±4% (2.30–2.50 µm)</td></tr>
+    <tr><td>Feature size Λ</td><td>20 µm</td></tr>
+    <tr><td>Number of wavevectors N</td><td>8</td></tr>
+    <tr><td>Pattern seed</td><td>42</td></tr>
+    <tr><td>Pattern grid resolution</td><td>0.5 µm</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+<strong>Geometry.</strong> The microlens is a spherical cap with base radius R and height (sag) H: the radius of curvature is R<sub>c</sub> = (R² + H²)/(2H) and the focal length is f = R<sub>c</sub>/(n − 1). At the nominal values (R = 2.4 µm, H = 0.61 µm): R<sub>c</sub> = 5.03 µm and f = 5.03 µm (both nominally 5.0 µm; the 5.0 µm values correspond to H = 0.614 µm), the sag is R<sub>c</sub> − √(R<sub>c</sub>² − R²) = 0.61 µm. The photodiode is not at the paraxial focus: the stack of § 3.6 gives a reduced optical depth Σ d/n = 1.55 µm from the microlens vertex to the photodiode surface (geometric distance 2.61 µm), against f = 5.03 µm; the beam is still converging at the photodiode, with radius R · (1 − 1.55/5.03) = 1.66 µm at the photodiode surface — inside the 3.5 µm × 3.5 µm photodiode — and 1.25 µm there after the 3.0 µm light-shield aperture. R and H are the independent process variables (R by the microlens mask opening, H by the resist thickness; in this product H is uniform). Under the radius variation ±4% (R = 2.304–2.496 µm, H = 0.61 µm) at n = 2.0, R<sub>c</sub> and f range from 4.66 µm to 5.41 µm; including the refractive-index tolerance n = 2.0 ± 0.05 the focal length spans 4.43–5.70 µm. Over the full focal-length range the beam radius at the photodiode stays 1.21–1.29 µm after the 3.0 µm light-shield aperture, inside the 3.5 µm photodiode.
+</p>
+
+<p>
+<strong>Position perturbation.</strong> Each microlens centre is displaced from the pixel centre by
+</p>
+
+<p style="text-align: center;">
+d<sub>ij</sub> = δ · p<sub>ij</sub>, &nbsp;&nbsp; p(x, y) = ∇S(x, y) / |∇S(x, y)|, &nbsp;&nbsp; δ = 0.45 µm,
+</p>
+
+<p>
+where S(x, y) is the non-periodic scalar field of § 3.7 (feature size Λ = 20 µm, N = 8, seed 42). The value 0.45 µm is 9.0% of the 5.0 µm pitch, chosen so that the displaced beam stays inside the 3.5 µm × 3.5 µm photodiode: the displaced lens shifts the converging beam laterally by 0.45 µm (up to 0.7 µm with the spacing guard of § 3.2), and with the 3.0 µm light-shield aperture the footprint at the photodiode surface spans −1.18 µm to +1.33 µm along the displacement direction at 0.45 µm — worst case ±1.37 µm — and ±1.25 µm across, inside the ±1.75 µm half-width. Where |∇S| = 0 (an isolated critical point of the field), the displacement is zero. <strong>Spacing guard.</strong> The displacement is applied with a lens-spacing guard: along each row (x-component) and each column (y-component) the relative displacement of neighbouring lenses is clipped so that the lens-to-lens gap never falls below the minimum microlens spacing of 0.1 µm (§ 3.9); the clip is one-sided (approach is limited, separation is not). Over a 1 mm × 1 mm array the guarded displacement has median 0.45 µm, mean ≈ 0.40 µm and maximum ≈ 0.7 µm, with minimum gap 0.1 µm.
+</p>
+
+<p>
+<strong>Radius variation.</strong> Each microlens radius is R<sub>ij</sub> = R<sub>0</sub> · (1 + r<sub>ij</sub>), with r<sub>ij</sub> = 0.04 · S̃(x<sub>ij</sub>, y<sub>ij</sub>), where S̃ is the normalised microlens field in [−1, 1] (§ 3.7). The radius spans 2.30–2.50 µm; at the +4% limit the radius-only gap between neighbouring lenses would be 0.008 µm (the spacing guard of § 3.2 keeps the actual gap at 0.1 µm or more), at the −4% limit it is 0.39 µm. The microlens material and the reflow process are those of the standard process.
+</p>
+<h2>3.3 Shallow Trench Isolation Design</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Nominal width W<sub>0</sub></td><td>0.2965 µm</td></tr>
+    <tr><td>Width variation</td><td>±33%: 0.1987–0.3943 µm</td></tr>
+    <tr><td>Depth</td><td>0.3 µm</td></tr>
+    <tr><td>Sidewall angle</td><td>85° (nominal)</td></tr>
+    <tr><td>Liner</td><td>10 nm thermal oxide</td></tr>
+    <tr><td>Fill</td><td>CVD SiO<sub>2</sub></td></tr>
+    <tr><td>Feature size Λ<sub>STI</sub></td><td>10 µm</td></tr>
+    <tr><td>Number of wavevectors N</td><td>8</td></tr>
+    <tr><td>Pattern seed</td><td>43</td></tr>
+    <tr><td>Pattern grid resolution</td><td>0.5 µm</td></tr>
+  </tbody>
+</table>
+</div>
+<p>
+The STI width varies non-periodically:
+</p>
+<p style="text-align: center;">
+W<sub>STI</sub>(x, y) = 0.2965 µm · (1 + 0.33 · V(x, y)),
+</p>
+<p>
+where V(x, y) is a non-periodic variation field in [−1, 1] (the normalised scalar field S of § 3.7 with Λ<sub>STI</sub> = 10 µm, N = 8, seed 43). The width therefore ranges from 0.1987 µm to 0.3943 µm. The variation is applied to all STI in the pixel array. The STI depth, sidewall angle, liner and fill are standard.
+</p>
+<h2>3.4 Colour Filter Array</h2>
+<p>
+The colour filter array is a standard Bayer (RGGB) array: dye-doped photoresist, 0.5 µm thick; transmission &gt; 90% in the passband and &lt; 5% in the stopband. The pattern and its alignment are standard.
+</p>
+<h2>3.5 Metal Routing and Light Shield</h2>
+<p>
+<strong>Metal routing.</strong> Standard routing in Metal 1–Metal 3 (copper, 0.1 µm thickness; tungsten vias, no via perturbation; minimum metal width / spacing 0.1 µm / 0.1 µm). The routing is not perturbed in this product.
+</p>
+<p>
+<strong>Light shield.</strong> Standard Metal 3 light shield with a centred 3.0 µm × 3.0 µm square aperture over each photodiode.
+</p>
+<h2>3.6 Unchanged Structures</h2>
+<ul>
+  <li><strong>Photodiode wells.</strong> Standard rectangular pinned photodiode, 3.5 µm × 3.5 µm. The photodiode well shape affects charge collection, not the optical path; it is left standard.</li>
+  <li><strong>Passivation, planarisation and test structures.</strong> Standard (SiN passivation; SiO<sub>2</sub> dielectric; see § 4.1).</li>
+  <li><strong>Periphery.</strong> The non-periodic patterns are applied to the pixel array only, not to the peripheral circuitry.</li>
+</ul>
+
+<p>
+<strong>Optical stack (top to bottom).</strong> Microlens (0.61 µm sag); colour filter (0.5 µm); passivation (SiN, 0.5 µm); Metal 3 (0.1 µm); inter-metal dielectric (0.1 µm); Metal 2 (0.1 µm); inter-metal dielectric (0.1 µm); Metal 1 (0.1 µm); interlayer dielectric (0.5 µm); photodiode (0.3 µm in silicon). Light enters through the microlens, passes the colour filter and the dielectric stack through the 3.0 µm Metal 3 light-shield aperture, and is absorbed in the photodiode; the Metal 1 and Metal 2 levels are clear over the photodiode. The geometric distance from the microlens vertex to the photodiode surface is 2.61 µm. With the standard refractive indices at 550 nm (microlens 2.0; colour filter 1.6; SiN 2.0; SiO<sub>2</sub> 1.46; Si 3.5) the reduced optical depth Σ d/n from the microlens vertex is 0.61/2.0 + 0.5/1.6 + 0.5/2.0 + 1.0/1.46 = 1.55 µm to the photodiode surface (1.64 µm to the bottom of the 0.3 µm photodiode); the 1.0 µm SiO<sub>2</sub> column from the Metal 3 level down to the silicon surface is Metal 3 level 0.1 + IMD 0.1 + Metal 2 level 0.1 + IMD 0.1 + Metal 1 level 0.1 + ILD 0.5 µm. The paraxial focus lies at the focal length f = 5.03 µm of reduced depth, below the photodiode: the photodiode lies inside the converging beam. At the photodiode surface the beam radius is R · (1 − 1.55/5.03) = 1.66 µm, inside the 3.5 µm × 3.5 µm photodiode; the 3.0 µm light-shield aperture (reduced depth 0.87 µm) clips the outer rays (microlens radius above 1.81 µm), leaving a beam radius of 1.25 µm at the photodiode.
+</p>
+<h2>3.7 Non-Periodic Pattern Generation</h2>
+<p>
+The scalar field is
+</p>
+<p style="text-align: center;">
+S(x, y) = Σ<sub>i = 0..N−1</sub> cos(k<sub>i</sub> · r + φ<sub>i</sub>),
+&nbsp;&nbsp; k<sub>i</sub> = (2π/Λ)(cos θ<sub>i</sub>, sin θ<sub>i</sub>),
+&nbsp;&nbsp; θ<sub>i</sub> = 2π i/N + ψ<sub>i</sub>, &nbsp;&nbsp; i = 0, 1, …, N−1,
+</p>
+<p>
+with N = 8, the wavevector angles θ<sub>i</sub> = π i/4 + ψ<sub>i</sub>, and the angle offsets ψ<sub>i</sub> fixed pseudorandom numbers generated from the pattern seed (seed 42 for the microlens field, seed 43 for the STI field). Any set of distinct, incommensurate offsets gives a valid pattern. The additional phases φ<sub>i</sub> are set to zero. The field is computed on a 0.5 µm grid over the pixel array. The feature sizes are chosen as 4 pixel pitches for the microlens field (Λ = 20 µm) and 2 pixel pitches for the STI field (Λ<sub>STI</sub> = 10 µm): several pitches, so that the perturbation varies slowly over the photodiode acceptance, and 50 or 100 periods across a 1 mm test region, so that every test region contains many independent pattern cells.
+</p>
+<ol>
+  <li><strong>Define the wavevectors.</strong> k<sub>i</sub> = (2π/Λ)(cos θ<sub>i</sub>, sin θ<sub>i</sub>) with Λ = 20 µm (microlens field) or Λ = 10 µm (STI field) and θ<sub>i</sub> = 2π i/8 + ψ<sub>i</sub>.</li>
+  <li><strong>Generate the scalar field.</strong> S(x, y) = Σ<sub>i</sub> cos(k<sub>i</sub> · r + φ<sub>i</sub>) on the 0.5 µm grid.</li>
+  <li><strong>Microlens displacement field.</strong> p(x, y) = ∇S/|∇S|; the microlens centre is displaced by δ · p (δ = 0.45 µm), with the spacing guard of § 3.2.</li>
+  <li><strong>STI variation field.</strong> V(x, y) = S(x, y) normalised to the range [−1, 1] (divided by its maximum absolute value over the pixel array); W<sub>STI</sub>(x, y) = 0.2965 µm · (1 + 0.33 · V).</li>
+  <li><strong>Radius field.</strong> S̃(x, y) = S(x, y) normalised to [−1, 1] (the microlens field, Λ = 20 µm, seed 42); r<sub>ij</sub> = 0.04 · S̃(x<sub>ij</sub>, y<sub>ij</sub>); R<sub>ij</sub> = R<sub>0</sub> · (1 + r<sub>ij</sub>).</li>
+  <li><strong>Verify.</strong> The pattern is verified by the Fourier criterion of § 3.8 before the masks are made.</li>
+</ol>
+<h2>3.8 Pattern Verification</h2>
+<p>
+The non-periodicity of each generated field S (§ 3.7) is verified with a two-dimensional Fourier transform (2048 × 2048 points, Hann window, field centred with zero padding):
+</p>
+<ul>
+  <li><strong>Periodic reference:</strong> sharp peaks at the reciprocal lattice vectors, peak-to-background ratio &gt; 10.</li>
+  <li><strong>Non-periodic criterion:</strong> a dense ring structure, peak-to-background ratio (PBR) &lt; 3.</li>
+</ul>
+<p>
+The transform covers a 1.024 mm × 1.024 mm area (2048 points at the 0.5 µm grid, approximately the size of a test region, 1 mm × 1 mm). PBR is the largest spectral magnitude excluding the zero-frequency component, divided by the median magnitude of the remaining spectrum.
+</p>
+<p>
+If PBR &gt; 3, the angle offsets ψ<sub>i</sub> are adjusted and the pattern is regenerated until PBR &lt; 3. Sensitivity: with the angle offsets varied by ±0.01 rad the PBR remains &lt; 3. After fabrication, SEM images of the patterned layers are analysed by the same Fourier method (§ 4.5); for the SEM verification the procedure is applied to a 1 mm × 1 mm SEM image sampled at 0.5 µm per pixel (2048 × 2048 points, Hann window).
+</p>
+<h2>3.9 Design Rules and Alignment</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Rule</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Minimum STI width</td><td>0.1 µm</td></tr>
+    <tr><td>Minimum STI spacing</td><td>0.1 µm</td></tr>
+    <tr><td>Minimum metal width / spacing</td><td>0.1 µm / 0.1 µm</td></tr>
+    <tr><td>Minimum via size / spacing</td><td>0.1 µm / 0.1 µm</td></tr>
+    <tr><td>Minimum colour filter width / spacing</td><td>0.5 µm / 0.2 µm</td></tr>
+    <tr><td>Minimum microlens spacing</td><td>0.1 µm after the displacement (enforced by the spacing guard of § 3.2); nominal-geometry gap 0.2 µm (nominal radius 2.4 µm; the ±4% radius variation alone closes the gap to 0.008 µm)</td></tr>
+    <tr><td>Microlens edge margin to the pixel edge</td><td>0.1 µm (nominal)</td></tr>
+    <tr><td>Minimum photodiode size</td><td>3.0 µm × 3.0 µm</td></tr>
+  </tbody>
+</table>
+</div>
+<p>
+<strong>Alignment.</strong> Microlens to pixel: ±0.1 µm. STI to photodiode: ±0.05 µm. Light shield to photodiode: ±0.05 µm. Layer-to-layer alignment: per the standard foundry overlay specification; critical layers ≤ 20 nm. <strong>Design rule check:</strong> the pattern is regenerated with adjusted angle offsets or a different seed and re-verified if the standard DRC rules fail.
+</p>
+<h2>3.10 Mask Set and Layout</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Mask</th><th>Layer</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td>M1</td><td>STI</td><td>Non-periodic width variation</td></tr>
+    <tr><td>M2</td><td>Photodiode well</td><td>Standard rectangular</td></tr>
+    <tr><td>M3</td><td>Transfer gate</td><td>Standard</td></tr>
+    <tr><td>M4</td><td>Floating diffusion</td><td>Standard</td></tr>
+    <tr><td>M5</td><td>Metal 1</td><td>Standard</td></tr>
+    <tr><td>M6</td><td>Metal 2</td><td>Standard</td></tr>
+    <tr><td>M7</td><td>Metal 3</td><td>Standard (includes the centred light-shield aperture)</td></tr>
+    <tr><td>M8</td><td>Via 1</td><td>Standard</td></tr>
+    <tr><td>M9</td><td>Via 2</td><td>Standard</td></tr>
+    <tr><td>M10</td><td>Passivation</td><td>Standard</td></tr>
+    <tr><td>M11</td><td>Colour filter</td><td>Standard Bayer</td></tr>
+    <tr><td>M12</td><td>Microlens</td><td>Non-periodic positions and radii</td></tr>
+  </tbody>
+</table>
+</div>
+<p>
+Only M1 (STI) and M12 (microlens) change with respect to the standard process; the non-periodic patterns cover the pixel array only.
+</p>
+<h2>3.11 Demosaicing and Image Processing</h2>
+<p>
+The sensor outputs raw Bayer data in the standard format; the standard Bayer demosaicing and the standard image-processing pipeline apply. The colour correction matrix is recalibrated during characterisation.
+</p>
+<h2>3.12 Calibration</h2>
+<p>
+Standard calibration applies: dark frame (dark current), flat field (PRNU) and colour correction; the colour correction matrix is determined during characterisation. The dark frame is temperature-compensated (dark current approximately doubles every 8 °C) and the calibration is repeated periodically for critical applications.
+</p>
+<p>
+<strong>Operating and calibration guide.</strong> The sensor is operated under standard conditions: standard timing and the standard image-processing pipeline (§ 3.11). The dark frame is acquired at the integration time in use and subtracted, and is updated when the sensor temperature changes; the flat field is taken under uniform illumination after a change of the optical configuration; the colour correction matrix from characterisation is applied in the standard pipeline. No special operating procedure is required by the non-periodic patterns.
+</p>
+
+</section>
+<section id="part-4">
+<h2>Part 4 — Fabrication</h2>
+<h2>4.1 Process Compatibility and Bill of Materials</h2>
+<p>
+The sensor is fabricated in a standard 5.0 µm-pitch CMOS image sensor process. The design is fully compatible with that process: no new materials, no new equipment, no additional utilities and no new waste streams, and no change to the transistor-level circuit are required. Only two masks change: the microlens mask (non-periodic positions and radii) and the STI mask (non-periodic widths).
+</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Material</th><th>Specification</th></tr></thead>
+  <tbody>
+    <tr><td>Substrate</td><td>p-type silicon, (100), 10–20 Ω·cm</td></tr>
+    <tr><td>Epitaxial layer</td><td>p-type, 5 µm, 1–5 Ω·cm</td></tr>
+    <tr><td>Photodiode well</td><td>n-type, 10<sup>16</sup> cm<sup>−3</sup>, 0.3 µm depth</td></tr>
+    <tr><td>Pinning layer</td><td>p<sup>+</sup>, 10<sup>18</sup> cm<sup>−3</sup>, 0.1 µm depth</td></tr>
+    <tr><td>Transfer gate</td><td>Polysilicon</td></tr>
+    <tr><td>Floating diffusion</td><td>n<sup>+</sup>, 10<sup>19</sup> cm<sup>−3</sup></td></tr>
+    <tr><td>Metal 1, 2, 3</td><td>Copper</td></tr>
+    <tr><td>Dielectric</td><td>SiO<sub>2</sub></td></tr>
+    <tr><td>Passivation</td><td>SiN</td></tr>
+    <tr><td>Colour filter</td><td>Organic, dye-doped photoresist (0.5 µm)</td></tr>
+    <tr><td>Microlens</td><td>Organic polymer (standard reflow)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+<strong>Utility and waste balance.</strong> The design adds no utility demand and no waste stream. The table lists the standard utilities of the 5.0 µm CMOS image sensor line and the change for this design.
+</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Utility / stream</th><th>Standard use</th><th>Change for this design</th></tr></thead>
+  <tbody>
+    <tr><td>Electricity</td><td>Standard line power</td><td>None — same equipment and steps</td></tr>
+    <tr><td>Process gases</td><td>N<sub>2</sub>, O<sub>2</sub>, standard CVD, etch and implant gases</td><td>None — same steps</td></tr>
+    <tr><td>Deionised water</td><td>Standard rinsing</td><td>None</td></tr>
+    <tr><td>Clean dry air / vacuum</td><td>Standard</td><td>None</td></tr>
+    <tr><td>Chemicals</td><td>Standard photoresists, developers, HF-based etch, solvents</td><td>None — same chemicals and quantities</td></tr>
+    <tr><td>Exhaust / off-gas</td><td>Standard scrubber</td><td>None</td></tr>
+    <tr><td>Liquid waste</td><td>Standard neutralisation</td><td>None</td></tr>
+    <tr><td>Solid waste</td><td>Standard (wafers, packaging)</td><td>None</td></tr>
+  </tbody>
+</table>
+</div>
+<h2>4.2 Process Flow</h2>
+<p>
+The standard process flow is used unchanged except for the two patterned masks: STI formation (the M1 mask carries the non-periodic width variation); photodiode and pixel transistors; Metal 1–Metal 3 and vias; passivation; colour filter array (standard Bayer, M11); microlens formation (M12 mask; non-periodic positions and radii; standard reflow); test and wafer-level inspection. No changes to the process parameters are required — only the mask patterns change.
+</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Step</th><th>Standard process setting</th><th>Change for this design</th></tr></thead>
+  <tbody>
+    <tr><td>Mask data preparation (M1, M12)</td><td>Standard GDSII/OASIS flow and mask writer</td><td>Non-periodic pattern generation (§ 3.7), Fourier verification (§ 3.8), DRC (§ 3.9)</td></tr>
+    <tr><td>STI lithography (M1)</td><td>Standard exposure and standard OPC model</td><td>Mask pattern: non-periodic STI width variation</td></tr>
+    <tr><td>STI etch and fill</td><td>Depth 0.3 µm; 10 nm thermal-oxide liner; CVD SiO<sub>2</sub> fill; sidewall 85°</td><td>None (pattern only)</td></tr>
+    <tr><td>Photodiode, pixel transistors, contacts</td><td>Standard 4T pinned-photodiode process</td><td>None</td></tr>
+    <tr><td>Metal 1–3, vias, passivation</td><td>Standard Cu routing, W vias, SiN passivation</td><td>None</td></tr>
+    <tr><td>Colour filter array (M11)</td><td>Standard Bayer (RGGB), 0.5 µm dye-doped resist</td><td>None</td></tr>
+    <tr><td>Microlens lithography and reflow (M12)</td><td>Standard resist thickness and reflow thermal budget</td><td>Mask pattern: non-periodic positions and radii</td></tr>
+    <tr><td>Test</td><td>Standard wafer-level electrical and optical test</td><td>None; adds the SEM/Fourier pattern check (§ 4.3)</td></tr>
+  </tbody>
+</table>
+</div>
+<p>
+Implant doses, thermal budgets, resist thicknesses, etch chemistries and film thicknesses are unchanged. The processing guide is the foundry's standard 5.0 µm-pitch CMOS image sensor flow with the M1 and M12 pattern data replaced.
+</p>
+<div class="note"><strong>Hazard:</strong> the standard CMOS image sensor process uses hydrofluoric acid and other corrosive wet chemicals (STI liner etch, oxide removal) and flammable solvents in the photoresist steps. Standard foundry chemical-safety controls apply (ventilation, PPE, HF-rated gloves for HF handling).</div>
+<h2>4.3 Process Control and Wafer-Level Test</h2>
+<p>
+The following test structures and monitors are used on every fabrication run:
+</p>
+<ul>
+  <li><strong>Alignment vernier</strong> on every run; microlens to pixel within ±0.1 µm, STI to photodiode within ±0.05 µm, light shield to photodiode within ±0.05 µm.</li>
+  <li><strong>Light-shield aperture monitor:</strong> aperture centred on the photodiode within ±0.05 µm; side 3.0 µm ± 0.05 µm.</li>
+  <li><strong>Fill-fraction and critical-dimension monitors:</strong> microlens fill factor (nominal πR<sub>0</sub>²/Λ<sub>p</sub>² = 72.4%) and STI width within ±2% of the design targets.</li>
+  <li><strong>Resolution test structure</strong> (standard).</li>
+  <li><strong>Pattern verification:</strong> SEM images of the fabricated microlens and STI patterns are analysed by the Fourier method of § 3.8; PBR &lt; 3 is required for release (a fabricated pattern that has lost its non-periodicity is rejected).</li>
+  <li><strong>Wafer-level test structures:</strong> individual-pixel test arrays (10 × 10), small arrays (100 × 100) and full arrays (1000 × 1000); standard electrical test (dark current, read noise) and, where available, wafer-level optical photoresponse measurement. These are separate test modules on the wafer, not part of the four-region characterisation die of § 4.4 (the 1000 × 1000 full array measures 5 mm × 5 mm at the 5.0 µm pitch, larger than the 3 mm × 3 mm die).</li>
+  <li><strong>Defect inspection:</strong> standard CMOS image sensor inspection criteria.</li>
+</ul>
+<p>
+<strong>Proceed criterion.</strong> The process proceeds to the full sensor when the photoresponse of the non-periodic test structures is within ±10% of the periodic test structures and the cross-talk is reduced.
+</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Inspection / test</th><th>Criterion</th></tr></thead>
+  <tbody>
+    <tr><td>SEM inspection</td><td>Pattern feature dimensions (microlens diameter, light-shield aperture side) within ±10% of the target; the STI width is released against its ±2% critical-dimension target and the microlens fill factor against the ±2% optical target above</td></tr>
+    <tr><td>Optical inspection</td><td>Fill fraction ±2% of target</td></tr>
+    <tr><td>X-ray inspection (if available)</td><td>Layer alignment within specification</td></tr>
+    <tr><td>Electrical test</td><td>Dark current, read noise within specification</td></tr>
+  </tbody>
+</table>
+</div>
+<h2>4.4 Test Sensor Layout</h2>
+<p>
+The test sensor contains four regions, each 1 mm × 1 mm, on the same die:
+</p>
+<ul>
+  <li><strong>Region A — periodic control:</strong> standard microlenses and standard STI.</li>
+  <li><strong>Region B — non-periodic microlenses only:</strong> non-periodic microlens positions and radii; standard STI.</li>
+  <li><strong>Region C — non-periodic STI only:</strong> non-periodic STI widths; standard microlenses.</li>
+  <li><strong>Region D — full non-periodic:</strong> non-periodic microlenses and non-periodic STI.</li>
+</ul>
+<p>
+Each region is surrounded by a guard ring of standard pixels (50 µm wide) and optically black pixels (20 µm wide). The four regions are arranged in a 2 × 2 grid on the die; the total die size is approximately 3 mm × 3 mm. For the full-non-periodic product the four-region comparison is replaced by the product array itself, built with Region D settings.
+</p>
+<h2>4.5 Verification Methodology</h2>
+<p>
+<strong>Verification of pattern non-periodicity.</strong> After fabrication, SEM images of the patterned layers are acquired. (1) The pattern is visually inspected for any periodic artifacts. (2) The SEM image is analysed with the 2D Fourier transform of § 3.8 (1 mm × 1 mm image, 0.5 µm per pixel, 2048 × 2048, Hann window) and the PBR is computed. (3) The fabricated pattern is compared with the designed pattern by image registration; the correlation coefficient must be ≥ 0.99.
+</p>
+<p>
+<strong>Verification of circuit correctness.</strong> LVS (layout versus schematic) is run: the fabricated layout is compared with the schematic netlist; the check must pass with no shorts, no opens and no netlist mismatches.
+</p>
+<p>
+<strong>Verification of performance.</strong> The performance metrics are verified by the measurement protocols of Part 6 and compared with the acceptance criteria of § 5.2.
+</p>
+<h2>4.6 Release Specification</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>QC item</th><th>Requirement</th></tr></thead>
+  <tbody>
+    <tr><td>DRC / LVS</td><td>Clean: no design-rule violations; no shorts, no opens, no netlist mismatches</td></tr>
+    <tr><td>Alignment</td><td>Microlens ±0.1 µm; STI ±0.05 µm; light shield ±0.05 µm; critical layers ≤ 20 nm (§ 3.9)</td></tr>
+    <tr><td>Microlens fill fraction</td><td>72.4% ± 2% (nominal)</td></tr>
+    <tr><td>STI width</td><td>Within ±2% of the design target (local pattern value)</td></tr>
+    <tr><td>Light-shield aperture</td><td>Centred within ±0.05 µm; side 3.0 µm ± 0.05 µm</td></tr>
+    <tr><td>SEM pattern verification</td><td>PBR &lt; 3 (microlens and STI)</td></tr>
+    <tr><td>WAT</td><td>Standard wafer-acceptance-test parameters within the foundry specification</td></tr>
+    <tr><td>Electrical</td><td>Dark current &lt; 15 e<sup>−</sup>/s at 25 °C; read noise &lt; 3 e<sup>−</sup>; full-well &gt; 20,000 e<sup>−</sup>; FPN &lt; 0.5%; PRNU &lt; 2%</td></tr>
+    <tr><td>Optical (characterisation sensors, § 6.7)</td><td>R<sub>xtalk</sub> ≤ 0.5; R<sub>QE</sub> ≥ 1.02; R<sub>MTF</sub> ≥ 1.05</td></tr>
+    <tr><td>Defect inspection</td><td>Standard CMOS image sensor defect criteria</td></tr>
+    <tr><td>Sampling</td><td>100% wafer-level electrical test; per-wafer monitors of § 4.3; optical characterisation on the 10 + 30 sensors of § 6.7</td></tr>
+  </tbody>
+</table>
+</div>
+<h2>4.7 Packaging, Storage and Disposal</h2>
+<p>
+<strong>Packaging.</strong> Standard CMOS image sensor packaging: ESD-protective waffle trays or tape-and-reel, sealed in a moisture-barrier bag with desiccant and humidity indicator card; the optical surface is protected by the standard cover glass or protective film. No additional requirement is introduced by the non-periodic patterns.
+</p>
+<p>
+<strong>Storage.</strong> Sealed bag: 5–30 °C, below 60% relative humidity, out of direct sunlight. After opening, the standard moisture-sensitive-device handling applies (floor life of the standard package; bake before assembly if exceeded). Shelf life in the sealed bag: one year.
+</p>
+<p>
+<strong>Shipping.</strong> Standard, in the sealed moisture-barrier bag; no special transport requirement.
+</p>
+<p>
+<strong>Recycling and disposal.</strong> Standard electronic-waste handling: silicon dies, package substrates and metal lead frames go to the licensed e-waste recycling stream; the organic colour-filter and microlens layers are destroyed in the licensed thermal disposal stream; trays and bags are recycled with standard packaging waste. The mask reticles are returned to the mask shop for recycling. The design adds no restricted materials.
+</p>
+<h2>4.8 Design for Manufacturability</h2>
+<p>
+<strong>Optical proximity correction.</strong> The non-periodic patterns are corrected with the standard OPC models of the process. The minimum feature size of the patterns (0.1 µm design-rule minimum; pattern features ≥ 0.1987 µm for the STI) is well above the lithography resolution limit of the 5.0 µm-pitch process, so OPC is simplified.
+</p>
+<p>
+<strong>Contacts and vias.</strong> Standard redundant contacts and vias are used where the process provides them.
+</p>
+<p>
+<strong>Process variation.</strong> The design is analysed at the process corners (slow, typical, fast) and with Monte Carlo simulation of random process variations; the performance is verified to be within specification at all corners.
+</p>
+<p>
+<strong>Temperature and voltage.</strong> The design is verified over the operating window of § 7.2 (−40 °C to +85 °C; supply voltage ±10% of nominal). The non-periodic pattern does not affect the temperature or voltage sensitivity of the sensor.
+</p>
+<p>
+<strong>Yield.</strong> The non-periodic masks change only the pattern geometry; the yield metric is the electrical test pass rate (dark current, read noise, full-well within specification). A first-run yield of 30–50% is acceptable for a test vehicle; a yield above 80% is targeted by the third iteration. The defect-limited yield of the pattern itself follows the model of § 5.7 (99.97% against 99.99% for the standard layout at D<sub>0</sub> = 1 cm<sup>−2</sup>).
+</p>
+
+</section>
+<section id="part-5">
+<h2>Part 5 — Performance Projections and Acceptance</h2>
+<h2>5.1 Performance Projections</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Metric</th><th>Projection</th></tr></thead>
+  <tbody>
+    <tr><td>Cross-talk reduction (broadband)</td><td>2–5×</td></tr>
+    <tr><td>Quantum-efficiency improvement (average)</td><td>2–5%</td></tr>
+    <tr><td>MTF improvement at the Nyquist frequency</td><td>5–10%</td></tr>
+  </tbody>
+</table>
+</div>
+<p>
+The projections compare Region D with the periodic control (Region A) of § 4.4. They are theoretical predictions (§ 2.3); the acceptance criteria below are the minimum demonstration that the mechanism works.
+</p>
+<h2>5.2 Acceptance Criteria</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Metric</th><th>Criterion</th></tr></thead>
+  <tbody>
+    <tr><td>Cross-talk reduction</td><td>≥ 2×</td></tr>
+    <tr><td>QE improvement</td><td>≥ +2%</td></tr>
+    <tr><td>MTF improvement at the Nyquist frequency</td><td>≥ +5%</td></tr>
+    <tr><td>Read noise</td><td>&lt; 3 e<sup>−</sup></td></tr>
+    <tr><td>Dark current at 25 °C</td><td>&lt; 15 e<sup>−</sup>/s</td></tr>
+    <tr><td>Full-well</td><td>&gt; 20,000 e<sup>−</sup></td></tr>
+    <tr><td>Fixed-pattern noise (FPN)</td><td>&lt; 0.5%</td></tr>
+    <tr><td>Photo-response non-uniformity (PRNU)</td><td>&lt; 2%</td></tr>
+  </tbody>
+</table>
+</div>
+<h2>5.3 Comparison with the Standard Periodic Sensor</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Property</th><th>Standard periodic sensor (Region A)</th><th>Non-periodic sensor (Region D)</th></tr></thead>
+  <tbody>
+    <tr><td>Microlens positions and radii</td><td>Periodic, uniform</td><td>Non-periodic, ±4% radius</td></tr>
+    <tr><td>STI width</td><td>Uniform 0.2965 µm</td><td>Non-periodic, 0.1987–0.3943 µm</td></tr>
+    <tr><td>Pixel circuit, photodiode, routing, CFA, light shield</td><td>Standard</td><td>Standard (unchanged)</td></tr>
+    <tr><td>Fabrication</td><td>Standard process</td><td>Standard process, 2 masks changed</td></tr>
+    <tr><td>Cost</td><td>Baseline</td><td>Zero additional production cost</td></tr>
+  </tbody>
+</table>
+</div>
+<h2>5.4 Failure Modes and Mitigations</h2>
+<ul>
+  <li><strong>Microlens position error above ±0.1 µm from the designed position</strong> (overlay or lithography distortion): the beam footprint at the photodiode shifts by the same amount and the margin to the photodiode edge shrinks → QE and MTF loss. Mitigation: alignment vernier (§ 4.3).</li>
+  <li><strong>Pattern blurring</strong> (resist reflow, etch bias): the non-periodicity is partly lost → weaker smearing. Mitigation: SEM Fourier check (PBR &lt; 3) at wafer level (§ 4.3).</li>
+  <li><strong>STI width out of window</strong> (over- or under-etch): device variation. Mitigation: fill-fraction monitor (§ 4.3); STI to photodiode alignment ±0.05 µm.</li>
+  <li><strong>Optical crosstalk not reduced</strong>: the acceptance criterion fails → the procedure of § 6.8 applies (regenerate the pattern with adjusted angle offsets and amplitude, re-verify, re-fabricate).</li>
+  <li><strong>Pattern collapse, edge roughness, residual periodicity, alignment errors</strong>: covered by the SEM/Fourier inspection, the alignment tolerances and the design rules (§ 3.9); diagnostic procedure in § 6.8.</li>
+</ul>
+<h2>5.5 Definition of the Comparison Metrics</h2>
+<p>
+The comparison metrics are ratios of the non-periodic region (D, or B and C) to the periodic control region (A), measured under the same conditions:
+</p>
+<ul>
+  <li><strong>R<sub>QE</sub></strong> = average QE<sub>non-periodic</sub> / average QE<sub>periodic</sub> (acceptance: ≥ 1.02).</li>
+  <li><strong>R<sub>xtalk</sub></strong> = C<sub>xtalk, non-periodic</sub> / C<sub>xtalk, periodic</sub> (acceptance: ≤ 0.5, i.e. at least 2× reduction; at 2σ statistical significance for the initial proof of principle).</li>
+  <li><strong>R<sub>MTF</sub></strong> = MTF<sub>non-periodic</sub>(f<sub>N</sub>) / MTF<sub>periodic</sub>(f<sub>N</sub>) (acceptance: ≥ 1.05).</li>
+</ul>
+<p>
+<strong>Projection versus acceptance criterion.</strong> The projections assume ideal pattern fidelity, alignment and no fabrication-induced periodic artifacts. Real fabrication introduces pattern blurring, layer-to-layer misalignment, edge roughness and residual periodic components from the pixel grid; each reduces the mode-smearing effectiveness. The acceptance threshold is therefore set as the minimum that still demonstrates that the mechanism works, while the projection represents the design potential under ideal conditions.
+</p>
+
+<h2>5.6 Noise, Full-Well and Angular Response</h2>
+<p>
+<strong>Noise.</strong> Read noise is set by the source follower transistor and the floating-diffusion capacitance; the design does not change the pixel circuit, so the read-noise target is the standard &lt; 3 e<sup>−</sup>. Dark current: the additional STI edges created by the STI width variation are potential dark-current sites and are monitored through the qualification tests (§ 7.1); dark-current shot noise scales as the square root of the dark current. Fixed-pattern noise (FPN, the standard deviation of the dark signal): the design does not change the pixel circuit; target FPN &lt; 0.5%. Photo-response non-uniformity (PRNU): the per-pixel optical non-uniformity introduced by the pattern is calibrated by the flat-field calibration (§ 3.12); target &lt; 2%.
+</p>
+<p>
+<strong>Full-well capacity.</strong> The pinned-photodiode well capacitance is C<sub>well</sub> = ε<sub>Si</sub>·A/d<sub>depletion</sub>. With the photodiode area A = 12.25 µm² (3.5 µm × 3.5 µm), a depletion depth d = 0.3 µm and ε<sub>Si</sub> = 11.7 ε<sub>0</sub> = 1.036 × 10<sup>−10</sup> F/m: C<sub>well</sub> = 4.2 fF. The full-well capacity is Q<sub>FW</sub> = C<sub>well</sub>·V<sub>swing</sub>; for a 1 V swing, Q<sub>FW</sub> ≈ 4.2 fC ≈ 26,000 e<sup>−</sup> (target &gt; 20,000 e<sup>−</sup>). The photodiode area is unchanged by the design, so the full-well capacity equals that of the standard sensor.
+</p>
+<p>
+<strong>Angular response.</strong> The angular response is determined by the microlens array and the pixel geometry. The non-periodic perturbations change it only slightly; the design is compatible with the chief-ray-angle requirements of the target applications (up to 15° for full-frame cameras, up to 30° for small-pixel sensors, up to 10° for cinema cameras).
+</p>
+
+<h2>5.7 Yield Model, Signal Integrity and Pattern Repeatability</h2>
+<p>
+<strong>Yield model.</strong> The defect-limited yield follows the Poisson model Y = exp(−D<sub>0</sub>·A<sub>critical</sub>) with a killer-defect density D<sub>0</sub> of about 0.1–1 cm<sup>−2</sup>. For a critical area of about 10<sup>−4</sup> cm² (standard layout) and about 3 × 10<sup>−4</sup> cm² (non-periodic layout), at D<sub>0</sub> = 1 cm<sup>−2</sup> the yield is 99.99% (standard) and 99.97% (non-periodic) — an absolute loss of 0.02%. The non-periodic masks change only the pattern geometry; the pattern features (≥ 0.1987 µm at the STI; design-rule minimum 0.1 µm) are far above the defect-limited critical dimensions. Mitigations: standard design-rule minima (§ 3.9) and redundant vias and contacts where the process provides them (§ 4.8).
+</p>
+<p>
+<strong>Signal integrity.</strong> Not applicable: the metal routing and vias are standard and not perturbed (§ 3.5).
+</p>
+<p>
+<strong>Pattern repeatability.</strong> The sensitivity of the pattern to angle-offset errors is verified by the ±0.01 rad perturbation check of § 3.8; the angle offsets must be controlled to within ±0.01 rad (the verified range of § 3.8) to maintain the non-periodic character. Modern mask writers (e-beam and laser) achieve an accuracy better than ±0.01 rad for these feature sizes; a Monte Carlo simulation with random offset variations confirms that the non-periodic character is maintained.
+</p>
+
+</section>
+<section id="part-6">
+<h2>Part 6 — Measurement Protocols</h2>
+<h2>6.1 Quantum Efficiency</h2>
+<p>
+Calibrated monochromatic illumination from 400 nm to 700 nm in 10 nm steps. Calibration: use a calibrated photodiode (NIST-traceable) to determine the photon flux at each wavelength; integrating sphere (99% uniformity). Integration time: set to achieve at least 10,000 electrons per pixel at each wavelength; measure the gain by the photon transfer method; acquire dark frames with the same integration time and subtract them. Shot-noise floor: √N<sub>e</sub> (100 electrons at 10,000 electrons). Average over 10 samples per group (statistical uncertainty ≈ 1%); measurement uncertainty ±2%. Compare the non-periodic regions (B, C, D) with the periodic control (Region A).
+QE improvement = mean of QE(λ) over the 400–700 nm range in the non-periodic region relative to the periodic control.
+</p>
+<h2>6.2 Optical Cross-Talk</h2>
+<p>
+Focused laser spot at 530 nm, focused to a spot of about 1 µm, on a scan stage (1 µm resolution): scan across the pixel array and measure the signal of the adjacent pixels. The cross-talk coefficient is the mean over the four neighbouring pixels of (neighbour signal / neighbour colour-filter transmission), divided by (illuminated-pixel signal / illuminated-pixel colour-filter transmission), both transmissions evaluated at 530 nm. Compare the non-periodic regions with the periodic control.
+</p>
+<div class="note"><strong>Hazard:</strong> the cross-talk measurement uses a focused laser beam. Laser safety eyewear, enclosed beam path, beam stop; do not view the beam directly or its specular reflection.</div>
+<h2>6.3 Modulation Transfer Function</h2>
+<p>
+Slanted-edge method (ISO 12233): place a knife edge at a slight angle (5°) to the pixel grid under uniform diffuse illumination; extract the edge spread function (ESF), differentiate it to the line spread function (LSF), and compute the MTF as the modulus of the Fourier transform of the LSF. The Nyquist frequency is 100 lp/mm (1 / (2 × 5.0 µm)).
+</p>
+<h2>6.4 Noise Measurements</h2>
+<p>
+<strong>Read noise:</strong> measure the output voltage of each pixel in the dark; compute the standard deviation; convert to electrons using the gain (acceptance &lt; 3 e<sup>−</sup>).
+</p>
+<p>
+<strong>Dark current:</strong> measure the output voltage of each pixel in the dark at multiple integration times; compute the slope versus integration time; convert to electrons per second using the gain (acceptance &lt; 15 e<sup>−</sup>/s at 25 °C).
+</p>
+<p>
+<strong>FPN:</strong> measure the output voltage of each pixel in the dark; FPN = standard deviation of the dark signal (&lt; 0.5%). <strong>PRNU:</strong> measure the output voltage of each pixel under uniform illumination; PRNU = standard deviation / mean of the illuminated signal (&lt; 2%).
+</p>
+<h2>6.5 Demosaicing, Colour Accuracy and Perceptual Tests</h2>
+<p>
+Not applicable: the product uses the standard Bayer colour filter and standard Bayer demosaicing (§ 3.11); no demosaicing PSNR, colour-accuracy or perceptual acceptance test is defined for this product.
+</p>
+<h2>6.6 Metal Routing Limits</h2>
+<p>
+Not applicable: the metal routing is standard and not perturbed (§ 3.5).
+</p>
+<h2>6.7 Statistical Plan</h2>
+<p>
+10 sensors in the initial campaign and 30 in the validation campaign; each sensor carries the four regions A–D of § 4.4 on the same die. 2σ for the initial comparison, 3σ for validation. Compute the mean and standard deviation of each metric for each group; test the distribution of the cross-talk coefficients with the Shapiro-Wilk test and use the Mann-Whitney U test instead of the t-test if it is not normal. Report all data; identify outliers with Grubbs' test (α = 0.05) and report both the full and the outlier-reduced statistics without excluding outliers silently.
+</p>
+<h2>6.8 If the Criterion Is Not Met</h2>
+<p>
+If the acceptance criteria of § 5.2 are not met: adjust the pattern parameters (angle offsets, feature size, perturbation amplitude), regenerate the pattern, re-verify the Fourier criterion (§ 3.8), re-verify the design rules (§ 3.9) and re-fabricate the test sensor. Record the change and the reason in the record of the run (§ 9.1). Failure diagnostics: SEM inspection, Fourier transform analysis for residual periodicity, electrical testing for shorts/opens/leakage, optical testing for QE/cross-talk/MTF degradation.
+</p>
+
+</section>
+<section id="part-7">
+<h2>Part 7 — Qualification and Reliability</h2>
+
+<h2>7.1 Qualification Tests</h2>
+
+<p>
+After the optical and electrical verification, both the non-periodic and the control sensors are subjected to the standard CMOS image sensor qualification:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Test</th><th>Condition</th><th>Criterion</th></tr></thead>
+  <tbody>
+    <tr><td>High-temperature storage</td><td>125 °C, 1000 h</td><td>ΔQE &lt; 5%, Δdark &lt; 20%</td></tr>
+    <tr><td>Humidity</td><td>85 °C / 85% RH, 1000 h</td><td>ΔQE &lt; 5%, Δdark &lt; 20%</td></tr>
+    <tr><td>Thermal cycling</td><td>−55 °C to +125 °C, 1000 cycles</td><td>ΔQE &lt; 5%, Δdark &lt; 20%</td></tr>
+    <tr><td>Mechanical shock</td><td>50 g, 11 ms, 3 axes</td><td>No cracking, ΔQE &lt; 5%</td></tr>
+    <tr><td>Vibration</td><td>10–2000 Hz, 20 g</td><td>No cracking, ΔQE &lt; 5%</td></tr>
+    <tr><td>Image retention</td><td>24 h at 50 °C</td><td>&lt; 0.1% residual signal</td></tr>
+    <tr><td>Defect pixel count</td><td>Initial</td><td>&lt; 100 defects per MP</td></tr>
+    <tr><td>Defect pixel growth</td><td>1000 h at 125 °C</td><td>&lt; 10 new defects per MP</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>7.2 Operating Window and Special Considerations</h2>
+
+<ul>
+  <li><strong>Operating window.</strong> Standard operating range: −40 °C to +85 °C, supply voltage ±10% of nominal. The non-periodic pattern does not change the temperature or voltage sensitivity of the sensor.</li>
+  <li><strong>Edge effects.</strong> The non-periodic patterns create many edges; these are potential sites for dark-current generation and thermal stress. The qualification tests of § 7.1 monitor QE and dark current over the 1000-hour tests.</li>
+  <li><strong>Corner stress.</strong> Sharp pattern corners are stress concentrations; features are kept above the standard design-rule minima (§ 3.9).</li>
+  <li><strong>Long-term stability.</strong> The non-periodic perturbation must not cause additional degradation beyond the standard sensor; the criteria of § 7.1 verify this.</li>
+</ul>
+
+<p>
+Reliability targets: design lifetime 10 years of continuous operation; MTBF 10<sup>8</sup> hours (FIT rate 10; FIT = 10<sup>9</sup>/MTBF).
+</p>
+
+</section>
+<section id="part-8">
+<h2>Part 8 — Cost and Economics</h2>
+<h2>8.1 Prototype Cost</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Item</th><th>Cost</th></tr></thead>
+  <tbody>
+    <tr><td>Mask set (2 masks modified)</td><td>US$5,000–$15,000</td></tr>
+    <tr><td>Wafer fabrication</td><td>US$10,000–$30,000</td></tr>
+    <tr><td>Characterisation</td><td>US$5,000–$10,000</td></tr>
+    <tr><td><strong>Total</strong></td><td><strong>US$20,000–$55,000</strong></td></tr>
+  </tbody>
+</table>
+</div>
+<h2>8.2 Production Cost</h2>
+<p>
+Zero additional cost per sensor: the non-periodic patterns are applied at mask level — no extra material and no extra equipment. The only added cost is the one-time mask-set change of § 8.1.
+</p>
+<h2>8.3 Market Position</h2>
+<p>
+The sensor targets the high-performance segment of the image-sensor market (high-end photography, cinema, scientific imaging, machine vision, space imaging), where the system-level image-quality gain justifies the one-time mask cost. The design is released patent-free (CC BY 4.0): any manufacturer of 5.0 µm-pitch CMOS image sensors can adopt it with a mask change.
+</p>
+
+<h2>8.4 Market Segmentation and Technology Position</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Segment</th><th>Typical sensor ASP</th><th>Annual volume</th></tr></thead>
+  <tbody>
+    <tr><td>Full-frame mirrorless / DSLR</td><td>US$200–$600</td><td>8M+ units</td></tr>
+    <tr><td>Cinema cameras</td><td>US$2,000–$10,000</td><td>200K+ units</td></tr>
+    <tr><td>Scientific / specialty imaging</td><td>US$5,000–$50,000</td><td>50K+ units</td></tr>
+    <tr><td>Machine vision / industrial</td><td>US$500–$5,000</td><td>500K+ units</td></tr>
+    <tr><td>Aerospace / space imaging</td><td>US$10,000–$100,000</td><td>10K+ units</td></tr>
+  </tbody>
+</table>
+</div>
+<p>
+The primary target is the high-end full-frame sensor segment, where image quality is the primary purchase criterion and the one-time mask cost is negligible compared with the sensor price.
+</p>
+<p>
+<strong>Technology position.</strong> The design is a mask-level complement to the standard sensor technologies rather than an alternative to them: microlenses focus light but do not address the periodic resonances; light guides channel light to the photodiode but are complex and do not address the root cause; back-side illumination lets light enter from the back but is expensive and complementary; stacked sensors improve readout speed but do not address image quality; computational correction works in software, needs processing power and can introduce artefacts; time-delay integration increases SNR for scanning applications but has a limited application range. Because only mask patterns change, the design can be combined with any standard sensor process platform.
+</p>
+
+
+<h2>8.5 Cost Model and Cost of Ownership</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Cost element</th><th>One-time</th><th>Per sensor</th><th>Note</th></tr></thead>
+  <tbody>
+    <tr><td>Mask-set rework (2 of 12 masks)</td><td>US$5,000–$15,000</td><td>—</td><td>mask data preparation, writing and inspection of the STI and microlens masks</td></tr>
+    <tr><td>Development characterisation</td><td>US$5,000–$10,000</td><td>—</td><td>10 initial + 30 validation sensors (§ 6.7)</td></tr>
+    <tr><td>Wafer fabrication</td><td>US$10,000–$30,000</td><td>US$0 added</td><td>same process, same 12 masks, same steps</td></tr>
+    <tr><td>Materials</td><td>—</td><td>US$0 added</td><td>no new materials</td></tr>
+    <tr><td>Equipment and utilities</td><td>—</td><td>US$0 added</td><td>no new equipment or utilities</td></tr>
+    <tr><td>Production test</td><td>—</td><td>US$0 added</td><td>same wafer-level and final test; the SEM/Fourier check uses the standard inspection SEM</td></tr>
+    <tr><td><strong>Total</strong></td><td><strong>US$20,000–$55,000</strong></td><td><strong>US$0 added</strong></td><td>per prototype programme</td></tr>
+  </tbody>
+</table>
+</div>
+<p>
+<strong>Cost of ownership.</strong> No recurring cost: the design uses the same mask count (12), the same process steps, the same materials and the same test flow as the standard sensor. The only cost is the one-time mask-set rework and the development characterisation. Spread over a production volume of 1,000,000 sensors, the mask-set rework adds at most US$0.015 per sensor.
+</p>
+
+</section>
+<section id="part-9">
+<h2>Part 9 — Records and Statement of Work</h2>
+<h2>9.1 Records</h2>
+<ul>
+  <li><strong>Pattern record:</strong> the seed set (42 microlens field, 43 STI field), the wavevector and angle-offset tables of the generated pattern, the grid resolution, the Fourier-verification result (peak-to-background ratio) for each pattern.</li>
+  <li><strong>Run record:</strong> mask version, lot/wafer identity, fill-fraction and alignment measurements, wafer-level test results, SEM pattern-verification result.</li>
+  <li><strong>Measurement record:</strong> the QE, cross-talk, MTF, noise (read noise, dark current), full-well, PRNU and FPN data of every test sensor, by region (A–D), with the statistics of § 6.7.</li>
+  <li>Records are retained with the production record; the pattern record is retained for every mask revision.</li>
+</ul>
+<h2>9.2 Statement of Work and Deliverables</h2>
+<p>
+The production and test programme consists of the following phases:
+</p>
+<ul>
+  <li><strong>Phase 1 — Pattern generation and mask design:</strong> GDSII files, the pattern record (seeds, pattern tables, Fourier-verification results), the mask set and the test-sensor layout; the mask design review gives a GO/NO-GO decision.</li>
+  <li><strong>Phase 2 — Fabrication:</strong> masks and wafers; process-control and wafer-level test data; yield data; GO/NO-GO decision.</li>
+  <li><strong>Phase 3 — Characterisation and data analysis:</strong> electrical and optical test data (QE, cross-talk, MTF), the colour correction matrix recalibration (§ 3.12), comparison with the periodic controls, statistical analysis and the characterisation report with a GO/NO-GO decision.</li>
+  <li><strong>Phase 4 — Qualification:</strong> qualification test results and reliability assessment.</li>
+  <li><strong>Final report:</strong> complete technical documentation, all measurement data, analysis and conclusions.</li>
+</ul>
+<p>
+<strong>Equipment used:</strong> mask writer (e-beam or laser), lithography stepper, SEM, AFM, ellipsometer, integrating sphere, monochromator, calibrated photodiode, optical bench, semiconductor parameter analyser, GDSII generation software, and FDTD/TCAD simulation software for pre-fabrication simulation.
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Equipment</th><th>Use</th><th>Quantity / capacity required</th></tr></thead>
+  <tbody>
+    <tr><td>Mask writer (e-beam or laser)</td><td>Mask set (12 masks; 2 rewritten: STI, microlens)</td><td>1 mask set per design iteration</td></tr>
+    <tr><td>Lithography stepper</td><td>Standard 5.0 µm process</td><td>Existing line (no new tooling)</td></tr>
+    <tr><td>SEM</td><td>Pattern verification and FFT analysis</td><td>Microlens and STI layers; a 1 mm × 1 mm image at 0.5 µm/pixel per layer per region</td></tr>
+    <tr><td>AFM / ellipsometer / white-light interferometer</td><td>Surface profile, film thickness and microlens height</td><td>Standard monitoring</td></tr>
+    <tr><td>Integrating sphere, monochromator, calibrated photodiode</td><td>QE measurement, 400–700 nm, 10 nm steps</td><td>1 bench; 31 wavelengths per sensor; 40 test sensors (§ 6.7)</td></tr>
+    <tr><td>Laser bench (530 nm, 1 µm spot)</td><td>Cross-talk measurement</td><td>1 bench; 40 test sensors</td></tr>
+    <tr><td>Slanted-edge MTF bench</td><td>MTF at 100 lp/mm</td><td>1 bench; 40 test sensors</td></tr>
+    <tr><td>Semiconductor parameter analyser</td><td>Read noise, dark current, full-well, PRNU, FPN</td><td>1 analyser; 40 test sensors</td></tr>
+    <tr><td>GDSII generation and FDTD/TCAD software</td><td>Mask data, pre-fabrication simulation</td><td>1 licence each</td></tr>
+  </tbody>
+</table>
+</div>
+<h2>9.3 Test Plan</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Test</th><th>Condition</th><th>Pass/fail criterion</th><th>Sample size</th></tr></thead>
+  <tbody>
+    <tr><td>QE</td><td>400–700 nm, 10 nm steps</td><td>R<sub>QE</sub> ≥ 1.02</td><td>10 per group</td></tr>
+    <tr><td>Cross-talk</td><td>530 nm focused spot</td><td>R<sub>xtalk</sub> ≤ 0.5</td><td>10 per group</td></tr>
+    <tr><td>MTF</td><td>100 lp/mm (Nyquist)</td><td>R<sub>MTF</sub> ≥ 1.05</td><td>10 per group</td></tr>
+    <tr><td>Read noise</td><td>25 °C</td><td>&lt; 3 e<sup>−</sup></td><td>10 per group</td></tr>
+    <tr><td>Dark current</td><td>25 °C</td><td>&lt; 15 e<sup>−</sup>/s</td><td>10 per group</td></tr>
+    <tr><td>Full-well</td><td>25 °C</td><td>&gt; 20,000 e<sup>−</sup></td><td>10 per group</td></tr>
+    <tr><td>PRNU</td><td>25 °C</td><td>&lt; 2%</td><td>10 per group</td></tr>
+    <tr><td>FPN</td><td>25 °C</td><td>&lt; 0.5%</td><td>10 per group</td></tr>
+    <tr><td>Qualification tests</td><td>§ 7.1</td><td>§ 7.1 criteria</td><td>per § 7.1</td></tr>
+  </tbody>
+</table>
+</div>
+<h2>9.4 Return Handling</h2>
+<p>
+Standard RMA process: all returned sensors are subjected to the diagnostic procedures of § 6.8 (SEM inspection, Fourier analysis for residual periodicity, electrical testing, optical testing). Failures are classified by cause (fabrication, design, environmental); corrective action is taken to prevent recurrence.
+</p>
+
+</section>
+<section id="part-10">
+<h2>Part 10 — Summary of Specifications</h2>
+<h2>10.1 Complete Parameter Table</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Sensor type</td><td>CMOS image sensor, 4T pinned photodiode, front-side illumination</td></tr>
+    <tr><td>Pixel pitch</td><td>5.0 µm</td></tr>
+    <tr><td>Photodiode</td><td>Standard rectangular, 3.5 µm × 3.5 µm</td></tr>
+    <tr><td>Microlens diameter / nominal radius</td><td>4.8 µm / 2.4 µm</td></tr>
+    <tr><td>Microlens refractive index / radius of curvature / sag / focal length</td><td>2.0 ± 0.05 / 5.0 µm (nominal) / 0.61 µm (nominal) / 5.0 µm (nominal)</td></tr>
+    <tr><td>Microlens position perturbation</td><td>0.45 µm (9.0% of pitch); Λ = 20 µm; N = 8; seed 42</td></tr>
+    <tr><td>Microlens radius variation</td><td>±4% (2.30–2.50 µm)</td></tr>
+    <tr><td>STI nominal width / depth / sidewall angle</td><td>0.2965 µm / 0.3 µm / 85°</td></tr>
+    <tr><td>STI width variation</td><td>±33% (0.1987–0.3943 µm); Λ = 10 µm; N = 8; seed 43</td></tr>
+    <tr><td>Colour filter</td><td>Standard Bayer (RGGB), 0.5 µm dye-doped photoresist</td></tr>
+    <tr><td>Metal routing</td><td>Standard (Metal 1–3 copper, tungsten vias)</td></tr>
+    <tr><td>Light shield</td><td>Standard Metal 3; centred 3.0 µm × 3.0 µm square aperture</td></tr>
+    <tr><td>Pattern grid resolution</td><td>0.5 µm</td></tr>
+    <tr><td>Pattern verification</td><td>PBR &lt; 3 (generated fields and fabricated SEM check)</td></tr>
+    <tr><td>Masks</td><td>12-mask set; masks changed: 2 (STI, microlens)</td></tr>
+    <tr><td>Targets</td><td>Cross-talk reduction ≥ 2×; QE ≥ +2%; MTF ≥ +5% at 100 lp/mm; read noise &lt; 3 e<sup>−</sup>; dark current &lt; 15 e<sup>−</sup>/s at 25 °C; full-well &gt; 20,000 e<sup>−</sup>; FPN &lt; 0.5%; PRNU &lt; 2%</td></tr>
+    <tr><td>Operating window</td><td>−40 °C to +85 °C; supply voltage ±10% of nominal</td></tr>
+    <tr><td>Prototype cost</td><td>US$20,000–$55,000</td></tr>
+    <tr><td>Production cost</td><td>Zero additional per sensor</td></tr>
+  </tbody>
+</table>
+</div>
+
+</section>
+<section id="part-11">
+<h2>Part 11 — Appendices</h2>
+<h2>11.1 Pattern Generation Procedure (Pseudocode)</h2>
+<pre>
+PROCEDURE generate_pattern(structure):
+  # parameters per structure: § 3.2, § 3.3; N = 8; grid 0.5 um; single scale
+  # 1. wavevectors (Lambda = 20 um microlens field, 10 um STI field):
+  angle offsets psi[i] = from the seed (i = 0..7)
+  theta[i] = 2*pi*i/8 + psi[i]
+  k[i]     = (2*pi/Lambda) * (cos theta[i], sin theta[i])
+  # 2. scalar field on the 0.5 um grid:
+  S(x,y) = sum_{i=0..7} cos(k[i] . r + phi[i])
+  # 3. verification:
+  FFT(S) on 2048 x 2048 with Hann window -> PBR            # § 3.8
+  accept if PBR &lt; 3; sensitivity: psi +/- 0.01 rad holds PBR &lt; 3
+  # 4. normalise and form the perturbation:
+  S_n = S / max |S| on the pixel array
+  microlens: p = grad S / |grad S|; centre displaced 0.45 um * p, then spacing guard (§ 3.2);
+             R = 2.4 um * (1 + 0.04 * S_n); H = 0.61 um (uniform)
+  STI:       W = 0.2965 um * (1 + 0.33 * S_n)
+  # 5. DRC (§ 3.9), SEM/Fourier check (§ 3.8, § 4.5), mask data (GDSII)
+</pre>
+<h2>11.2 Acronyms and Abbreviations</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Acronym</th><th>Definition</th></tr></thead>
+  <tbody>
+    <tr><td>4T</td><td>Four-transistor (pixel architecture)</td></tr>
+    <tr><td>AFM</td><td>Atomic force microscope</td></tr>
+    <tr><td>ASP</td><td>Average selling price</td></tr>
+    <tr><td>BOM</td><td>Bill of materials</td></tr>
+    <tr><td>BSI / FSI</td><td>Back-side illumination / front-side illumination</td></tr>
+    <tr><td>CDS</td><td>Correlated double sampling</td></tr>
+    <tr><td>CFA</td><td>Colour filter array</td></tr>
+    <tr><td>CIE</td><td>International Commission on Illumination</td></tr>
+    <tr><td>CMOS</td><td>Complementary metal-oxide-semiconductor</td></tr>
+    <tr><td>CRA</td><td>Chief ray angle</td></tr>
+    <tr><td>CRC</td><td>Cyclic redundancy check</td></tr>
+    <tr><td>CVD</td><td>Chemical vapour deposition</td></tr>
+    <tr><td>D65</td><td>CIE standard illuminant D65</td></tr>
+    <tr><td>DFM</td><td>Design for manufacturability</td></tr>
+    <tr><td>DN</td><td>Digital number</td></tr>
+    <tr><td>DRC</td><td>Design rule check</td></tr>
+    <tr><td>ESD</td><td>Electrostatic discharge</td></tr>
+    <tr><td>ESF / LSF</td><td>Edge spread function / line spread function</td></tr>
+    <tr><td>FD</td><td>Floating diffusion</td></tr>
+    <tr><td>FDTD</td><td>Finite-difference time-domain (simulation)</td></tr>
+    <tr><td>FFT</td><td>Fast Fourier transform</td></tr>
+    <tr><td>FIT</td><td>Failures in time (failures per 10<sup>9</sup> hours)</td></tr>
+    <tr><td>FPN</td><td>Fixed-pattern noise</td></tr>
+    <tr><td>GDSII / OASIS</td><td>Mask data formats</td></tr>
+    <tr><td>HF</td><td>Hydrofluoric acid</td></tr>
+    <tr><td>ISO</td><td>International Organization for Standardization</td></tr>
+    <tr><td>ISP</td><td>Image signal processor</td></tr>
+    <tr><td>LVS</td><td>Layout versus schematic</td></tr>
+    <tr><td>MOS</td><td>Mean opinion score</td></tr>
+    <tr><td>MTBF</td><td>Mean time between failures</td></tr>
+    <tr><td>MTF</td><td>Modulation transfer function</td></tr>
+    <tr><td>NIST</td><td>National Institute of Standards and Technology</td></tr>
+    <tr><td>NMOS</td><td>n-channel metal-oxide-semiconductor field-effect transistor</td></tr>
+    <tr><td>NVM</td><td>Non-volatile memory</td></tr>
+    <tr><td>OPC</td><td>Optical proximity correction</td></tr>
+    <tr><td>PBR</td><td>Peak-to-background ratio</td></tr>
+    <tr><td>PPE</td><td>Personal protective equipment</td></tr>
+    <tr><td>PRNU</td><td>Photo-response non-uniformity</td></tr>
+    <tr><td>PSF</td><td>Point spread function</td></tr>
+    <tr><td>PSNR</td><td>Peak signal-to-noise ratio</td></tr>
+    <tr><td>QE</td><td>Quantum efficiency</td></tr>
+    <tr><td>RC</td><td>Resistance–capacitance</td></tr>
+    <tr><td>RGGB</td><td>Bayer colour-filter order (red, green, green, blue)</td></tr>
+    <tr><td>RH</td><td>Relative humidity</td></tr>
+    <tr><td>RMA</td><td>Return merchandise authorisation</td></tr>
+    <tr><td>ROI</td><td>Return on investment</td></tr>
+    <tr><td>RPN</td><td>Risk priority number</td></tr>
+    <tr><td>SEM</td><td>Scanning electron microscope</td></tr>
+    <tr><td>SNR</td><td>Signal-to-noise ratio</td></tr>
+    <tr><td>SOW</td><td>Statement of work</td></tr>
+    <tr><td>STI</td><td>Shallow trench isolation</td></tr>
+    <tr><td>TCAD</td><td>Technology computer-aided design (simulation)</td></tr>
+    <tr><td>TDI</td><td>Time-delay integration</td></tr>
+    <tr><td>WAT</td><td>Wafer acceptance test</td></tr>
+  </tbody>
+</table>
+</div>
+
+</section>
+<section id="part-12">
+<h2>Part 12 — Advanced Optimization</h2>
+
+<h2>12.1 Tier 2 — Advanced Optimization</h2>
+
+<p>
+The Tier 2 advanced optimization of the Non-Periodic Microlens Image Sensor is a separate document, <em>Non-Periodic Microlens Image Sensor — Tier 2 Advanced Optimization</em> (Version 2.0). It is a higher-performance version of the same sensor on the same 5.0 µm pixel pitch and the same standard CMOS image sensor process, with substantially higher cross-talk suppression, quantum efficiency, and resolution targets, and improved colour image quality. The promotional specifications are listed below; the full engineering and production specification is given in that document.
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Promotional specification</th><th>This Tier 1 product</th><th>Tier 2 advanced optimization</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Cross-talk reduction</td><td>≥ 2× (projection 2–5×)</td><td>≥ 10× (projection 10–35×)</td></tr>
+    <tr><td>Quantum-efficiency improvement</td><td>≥ +2% (projection 2–5%)</td><td>≥ +7% (projection 7–14%)</td></tr>
+    <tr><td>MTF improvement at the Nyquist frequency</td><td>≥ +5% (projection 5–10%)</td><td>≥ +14% (projection 14–28%)</td></tr>
+    <tr><td>Demosaicing PSNR (luminance)</td><td>standard Bayer demosaicing</td><td>≥ 33 dB (projection 33–40 dB)</td></tr>
+    <tr><td>Form factor / process</td><td>5.0 µm pitch, standard CMOS image sensor process</td><td>unchanged</td></tr>
+    <tr><td>Upgrade path</td><td>—</td><td>same baseline sensor; the changed parameters and acceptance windows are listed in the Tier 2 document</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+This product is complete in itself; the product described in Parts 1 through 11 is fully specified and can be built and tested as described.
+</p>
+
+</section>
+
+<div class="warn" style="text-align: center; font-style: italic;">
+<strong>Note from the author.</strong> All military and destructive applications of the author's technologies go against the author's will. This element, its production process, and the information in this document are released for peaceful scientific, industrial, and medical instrumentation only.
+</div>
+
+</main>
+<script src="../page-fade.js" defer></script>
+</body>
+</html>
